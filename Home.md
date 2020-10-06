@@ -1,1 +1,1 @@
-Welcome to the HW-2.1 wiki!
+This wiki details the use of Openmp to perform matrix multiplication and image processing, using algorithms to optimize the performance in the system.
