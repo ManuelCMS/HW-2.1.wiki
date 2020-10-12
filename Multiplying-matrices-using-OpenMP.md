@@ -43,7 +43,7 @@ Lastly, a new text file is opened and the product matrix is parsed, printing its
 
 //functions to multiply the matrix and print the results
 void multiply(int a, int b, int c, double m1[a*b], double m2[b*c], double p[a*c]);
-void write_file(FILE* fptr, int a, int c, double m1[a*c]);
+void print_txt(FILE* fptr, int a, int c, double m1[a*c]);
 
 int main(){
 	//Variables declaration
@@ -73,7 +73,7 @@ int main(){
 	time = t2 - t1; //execution time
 	printf("Time = %f\b",time);
 	//Store results
-	write_file(fptr, a, c, p);
+	print_txt(fptr, a, c, p);
 	fclose(fptr);
 
 	return 0;
@@ -94,7 +94,7 @@ void multiply(int a, int b, int c, double m1[a*b], double m2[b*c], double p[a*c]
 }
 
  //product of the multiplication is written to the text file
-void write_file(FILE* fptr, int a, int c, double m1[a*c]){
+void print_txt(FILE* fptr, int a, int c, double m1[a*c]){
 	for(int i = 0; i < a; i++){
 		for(int j = 0; j < c; j++){
 			fprintf(fptr, "%f ", m1[(i*c)+j]);
@@ -102,5 +102,6 @@ void write_file(FILE* fptr, int a, int c, double m1[a*c]){
 		fprintf(fptr, "\b");
 	}
 }
+
 
 ``` 
