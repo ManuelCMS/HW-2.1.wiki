@@ -20,5 +20,102 @@ It is important to remember that the memory space to be allocated in this case h
 It is also worth noting that the size of the image was obtained experimentally for this example, by executing the code without MALLOC first and counting the number of pixels in the image. However, files with the extension `.bmp` have this information already on the header, which could be accessed in order to obtain it directly without needeing to execute any external programs. The algorithm for the transformation is pretty simple and similar for both codes.
 
 ## Without MALLOC
+``` C
+#include <stdio.h>
+#include <stdlib.h>
+
+int main()
+{
+    FILE *image, *outputImage, *lecturas;
+    image = fopen("sample.bmp","rb");          //Original image
+    outputImage = fopen("img2_dd.bmp","wb");    //Transformed image
+    int c = 0;
+
+    unsigned char r, g, b;               //Pixel
+
+    for(int i=0; i<54; i++) fputc(fgetc(image), outputImage);    //Copy the header of the original to the output image
+
+    while(!feof(image)){                                        //Read input image pixel's channels
+       b = fgetc(image);
+       g = fgetc(image);
+       r = fgetc(image);
+
+       unsigned char pixel = 0.21*r+0.72*g+0.07*b;  //Obtain grays and write to output image
+       fputc(pixel, outputImage);
+       fputc(pixel, outputImage);
+       fputc(pixel, outputImage);
+
+       c++;
+    }
+
+    fclose(image);
+    fclose(outputImage);
+    printf("%d\n", c);
+    return 0;
+}
+```
 
 ## With MALLOC
+``` C
+#include <stdio.h>
+#include <stdlib.h>
+#include <omp.h>
+
+#define NUM_THREADS 50
+
+int main()
+{
+    FILE *image, *outputImage, *lecturas;
+    image = fopen("sample.bmp","rb");          //Original image
+    outputImage = fopen("imgMalloc2.bmp","wb");    //Transformed image
+    double t1, t2, time;
+
+    unsigned char r, g, b;               //Pixel
+
+    unsigned char *rgb, *gs;
+    rgb = (unsigned char*)malloc(262145*3*sizeof(unsigned char));
+    gs = (unsigned char*)malloc(262145*3*sizeof(unsigned char));
+    int j = 0;
+
+    for(int i=0; i<54; i++) fputc(fgetc(image), outputImage);   //Copy the header of the original to the output image
+
+    omp_set_num_threads(NUM_THREADS);
+
+    while(!feof(image)){
+        *(rgb + j) = fgetc(image);
+        j++;
+    }
+
+    t1 = omp_get_wtime();
+    #pragma omp parallel
+    {
+           #pragma omp for ordered
+           for(int i =0; i < 262145*3; i+=3){ //Read the channels of each pixel
+               r = *(rgb + i);
+               g = *(rgb + i + 1);
+               b = *(rgb + i + 2);
+               unsigned char pixel = 0.21*r+0.72*g+0.07*b; //Obtain grays
+               //write the gray pixels to the new image
+               #pragma omp ordered
+               {
+                   *(gs + i) = pixel;
+                   *(gs + i + 1) = pixel;
+                   *(gs + i + 2) = pixel;
+               }
+           }
+    }
+
+    t2 = omp_get_wtime();
+    time = t2 - t1;//execution time
+    printf("Time = %f\n",time);
+
+    for(int i = 0; i < 262145*3; i++){
+        fputc(*(gs + i), outputImage);
+    }
+    free(rgb);
+    free(gs);
+    fclose(image);
+    fclose(outputImage);
+    return 0;
+}
+```
